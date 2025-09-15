@@ -1,24 +1,26 @@
 {
-  "name": "taskmanager_backend",
-  "version": "1.0.0",
-  "description": "It's classic task manager app",
-  "keywords": [
-    "task",
-    "management",
-    "productivity"
-  ],
-  "license": "ISC",
-  "author": "Hasan",
-  "type": "module",
-  "main": "index.js",
-  "scripts": {
-    "dev": "nodemon index.js",
-    "start": "node index.js"
-  },
-  "dependencies": {
-    "nodemon": "^3.1.10"
-  },
-  "devDependencies": {
-    "prettier": "3.6.2"
-  }
+    "name": "taskmanager_backend",
+    "version": "1.0.0",
+    "description": "It's classic task manager app",
+    "keywords": [
+        "task",
+        "management",
+        "productivity"
+    ],
+    "license": "ISC",
+    "author": "Hasan",
+    "type": "module",
+    "main": "index.js",
+    "scripts": {
+        "dev": "nodemon src/index.js",
+        "start": "node src/index.js"
+    },
+    "dependencies": {
+        "dotenv": "^17.2.2",
+        "express": "^5.1.0",
+        "nodemon": "^3.1.10"
+    },
+    "devDependencies": {
+        "prettier": "3.6.2"
+    }
 }
