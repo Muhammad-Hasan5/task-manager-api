@@ -11,7 +11,7 @@ app.use(express.static("public"));
 // CORS configurations
 app.use(
     cors({
-        origin: [process.env.ORIGIN?.split(",") || "http://localhost:5173"],
+        origin: process.env.ORIGIN ? process.env.ORIGIN.split(",") : "http://localhost:5173",
         credentials: true,
         methods: ["GET", "PUT", "POST", "HEAD", "PATCH"],
         allowedHeaders: ["Content-Type", "Authorization"],
