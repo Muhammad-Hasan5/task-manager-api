@@ -19,7 +19,7 @@ app.use(
 );
 
 //routes
-import healthCheckRoute from "./routes/healthcheck.route.js"
+import healthCheckRoute from "./routes/healthCheck.route.js"
 
 app.use("/api/v1/healthcheck", healthCheckRoute)
 

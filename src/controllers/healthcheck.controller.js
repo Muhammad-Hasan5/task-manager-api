@@ -1,5 +1,5 @@
-import asyncHandler from "../utils/asynchandler";
-import ApiResponse from "../utils/api-response";
+import asyncHandler from "../utils/asyncHandler.js";
+import ApiResponse from "../utils/api-response.js";
 
 const healthCheck = asyncHandler(async (req, res) => {
     return res.json(new ApiResponse(
