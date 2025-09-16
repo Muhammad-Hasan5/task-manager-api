@@ -18,6 +18,12 @@ app.use(
     }),
 );
 
+//routes
+import healthCheckRoute from "./routes/healthcheck.route.js"
+
+app.use("/api/v1/healthcheck", healthCheckRoute)
+
+
 app.get("/", (req, res) => {
     res.send("Welcome to task manager app!");
 });
