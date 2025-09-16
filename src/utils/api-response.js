@@ -1,9 +1,9 @@
 class ApiResponse {
-    constructor(status, data, msg="success", success = true) {
+    constructor(status, data, msg="success") {
         this.status = status;
         this.data = data;
         this.msg = msg;
-        this.success = success;
+        this.success = true;
     }
 }
 
