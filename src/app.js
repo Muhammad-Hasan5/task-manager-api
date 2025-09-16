@@ -19,11 +19,13 @@ app.use(
 );
 
 //routes
-import healthCheckRoute from "./routes/healthCheck.route.js"
+import healthCheckRoute from "./routes/healthCheck.route.js";
+import authRoute from "./routes/auth.route.js";
 
-app.use("/api/v1/healthcheck", healthCheckRoute)
+app.use("/api/v1/healthcheck", healthCheckRoute);
+app.use("/api/v1/auth", authRoute);
 
-
+//server running checker
 app.get("/", (req, res) => {
     res.send("Welcome to task manager app!");
 });
