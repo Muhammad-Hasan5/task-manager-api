@@ -6,7 +6,7 @@ const sendEmail = async function (options) {
         theme: "default",
         product: {
             name: "Doit",
-            link: "www.Doit.com",
+            link: "http://Doit.com",
         },
     });
 
