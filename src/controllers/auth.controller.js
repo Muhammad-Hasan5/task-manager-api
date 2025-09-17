@@ -21,6 +21,9 @@ const generateAccessAndRefreshToken = async function (userID) {
         const accessToken = user.generateAccessToken();
         const refreshToken = user.generateRefreshToken();
 
+        user.refreshToken = refreshToken;
+        await user.save({ validateBeforeSave: false });
+
         return { refreshToken, accessToken };
     } catch (error) {
         console.error("There's a problem generating required tokens.", error);
@@ -31,7 +34,9 @@ const generateAccessAndRefreshToken = async function (userID) {
 const registerUser = asyncHandler(async (req, res) => {
     const { username, email, password } = req.body;
 
-    const isUserExist = await User.findOne({ email });
+    const isUserExist = await User.findOne({
+        $or: [{ username }, { email }],
+    });
 
     if (isUserExist) {
         throw new ApiError(409, "User with one of these credentials already exists");
@@ -43,10 +48,7 @@ const registerUser = asyncHandler(async (req, res) => {
         password,
     });
 
-    const { refreshToken, accessToken } = await generateAccessAndRefreshToken(user._id);
-
-    user.refreshToken = refreshToken;
-    await user.save({ validateBeforeSave: false });
+    const { refreshToken, accessToken } = await generateAccessAndRefreshToken(user?._id);
 
     const { unHashedToken, hashedToken, tokenExpiry } = user.generateTemporaryToken();
 
@@ -80,4 +82,47 @@ const registerUser = asyncHandler(async (req, res) => {
     );
 });
 
-export { registerUser };
+const userLogin = asyncHandler(async (req, res) => {
+    const { username, password } = req.body;
+
+    const user = await User.findOne({ username });
+
+    if (!user) {
+        throw new ApiError(404, "Invalid credentials, user not found.");
+    }
+
+    const isPasswordValid = await user.isPasswordCorrect(password);
+
+    if (!isPasswordValid) {
+        throw new ApiError(401, "wrong password");
+    }
+
+    const { refreshToken, accessToken } = await generateAccessAndRefreshToken(user?._id);
+
+    const options = {
+        httpOnly: true,
+        secure: true,
+    };
+
+    const loggedInUser = await User.findById(user?._id).select(
+        "-password -emailVerificationExpiry -emailVerificationToken -refreshToken -forgotPasswordToken -forgotPasswordExpriy",
+    );
+
+    return res
+        .status(200)
+        .cookie("accessToken", accessToken, options)
+        .cookie("refreshToken", refreshToken, options)
+        .json(
+            new ApiResponse(
+                200,
+                {
+                    user: loggedInUser,
+                    accessToken,
+                    refreshToken,
+                },
+                "user logged in successfully",
+            ),
+        );
+});
+
+export { registerUser, userLogin };
