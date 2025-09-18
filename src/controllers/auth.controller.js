@@ -174,4 +174,26 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
         );
 });
 
-export { registerUser, userLogin, refreshAccessToken };
+const logoutUser = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+        throw new ApiError(404, "user not found");
+    }
+
+    user.refreshToken = null;
+    await user.save({ validateBeforeSave: false });
+
+    const options = {
+        httpOnly: true,
+        secure: true,
+    };
+
+    return res
+        .status(200)
+        .clearCookie("accessToken", options)
+        .clearCookie("refreshToken", options)
+        .json(new ApiResponse(200, { success: true }, "user logged out successfully"));
+});
+
+export { registerUser, userLogin, refreshAccessToken, logoutUser };
