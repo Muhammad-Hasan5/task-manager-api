@@ -8,6 +8,7 @@ import {
 } from "../utils/mail.js";
 import { User } from "../models/user.model.js";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
 const generateAccessAndRefreshToken = async function (userID) {
     try {
@@ -59,7 +60,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
     const emailContent = emailVerificationMailgenContent(
         username,
-        `${req.protocol}://${req.get("host")}/api/v1/verify-email/${unHashedToken}`,
+        `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unHashedToken}`,
     );
 
     const options = {
@@ -196,4 +197,34 @@ const logoutUser = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, { success: true }, "user logged out successfully"));
 });
 
-export { registerUser, userLogin, refreshAccessToken, logoutUser };
+const verifyEmail = asyncHandler(async (req, res) => {
+    const incomingToken = req.params?.token;
+    
+    if (!incomingToken) {
+        throw new ApiError(400, "invalid or missing token");
+    }
+
+    console.log(incomingToken);
+
+    const hashedIncomingToken = crypto.createHash("sha256").update(incomingToken).digest("hex");
+
+    const user = await User.findOne({
+        emailVerificationToken: hashedIncomingToken,
+        emailVerificationExpiry: { $gt: Date.now() },
+    });
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationToken = null;
+    user.emailVerificationExpiry = null;
+    await user.save({ validateBeforeSave: false });
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, { success: true }, "email is verified successfully"));
+});
+
+export { registerUser, userLogin, refreshAccessToken, logoutUser, verifyEmail };
