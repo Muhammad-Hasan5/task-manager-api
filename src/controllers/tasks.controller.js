@@ -51,5 +51,48 @@ const getAllTasks = asyncHandler(async (req, res) => {
         );
 });
 
+const getTaskByID = asyncHandler(async (req, res) => {
+    const taskID = req.params.id;
 
-export { addTask, getAllTasks };
+    if (!taskID) {
+        throw new ApiError(404, "ID not found or invalid");
+    }
+
+    const task = await Task.findOne({ _id: taskID, user: req.user?._id });
+
+    if (!task) {
+        throw new ApiError(404, "task with this id not found");
+    }
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, { success: true, task: task }, "task found successfully"));
+});
+
+const updateTask = asyncHandler(async (req, res) => {
+    const taskID = req.params.id;
+
+    if (!taskID) {
+        throw new ApiError(400, "invalid task id");
+    }
+
+    const task = await Task.findOne({ _id: taskID, user: req.user?._id });
+
+    if (!task) {
+        throw new ApiError(404, "task not found");
+    }
+
+    const { title, description, status, dueDate } = req.body;
+
+    if (title) task.title = title;
+    if (description) task.description = description;
+    if (status) task.status = status;
+    if (dueDate) task.dueDate = dueDate;
+    await task.save();
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, { success: true, task }, "task updated successfully"));
+});
+
+export { addTask, getAllTasks, getTaskByID, updateTask };
