@@ -9,6 +9,7 @@ import {
     resetForgotPassword,
     changeCurrentPassword,
     getCurrentUser,
+    updateUserProfile,
 } from "../controllers/auth.controller.js";
 import {
     userSignUpValidator,
@@ -16,6 +17,7 @@ import {
     forgotPasswordValidator,
     resetForgotPasswordValidator,
     changeCurrentPasswordValidator,
+    updateUserProfileValidator,
 } from "../validators/userValidators.validator.js";
 import validate from "../middlewares/validators.middleware.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -33,8 +35,11 @@ router
 router
     .route("/change-current-password")
     .post(verifyJWT, changeCurrentPasswordValidator(), validate, changeCurrentPassword);
+router
+    .route("/update-user-profle")
+    .post(verifyJWT, updateUserProfileValidator(), validate, updateUserProfile);
 
 router.route("/verify-email/:token").get(verifyEmail);
-router.route("/get-current-user").get(verifyJWT, getCurrentUser)
+router.route("/get-current-user").get(verifyJWT, getCurrentUser);
 
 export default router;
