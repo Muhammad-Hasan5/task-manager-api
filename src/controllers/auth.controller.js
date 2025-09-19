@@ -199,7 +199,7 @@ const logoutUser = asyncHandler(async (req, res) => {
 
 const verifyEmail = asyncHandler(async (req, res) => {
     const incomingToken = req.params?.token;
-    
+
     if (!incomingToken) {
         throw new ApiError(400, "invalid or missing token");
     }
@@ -227,4 +227,47 @@ const verifyEmail = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, { success: true }, "email is verified successfully"));
 });
 
-export { registerUser, userLogin, refreshAccessToken, logoutUser, verifyEmail };
+const forgotPassword = asyncHandler(async (req, res) => {
+    const { email } = req.body;
+
+    if (!email) {
+        throw new ApiError(400, "invalid or missing email");
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    const { unHashedToken, hashedToken, tokenExpiry } = user.generateTemporaryToken();
+
+    user.forgotPasswordToken = hashedToken;
+    user.forgotPasswordExpiry = tokenExpiry;
+    await user.save({ validateBeforeSave: false });
+
+    const emailContent = forgotPasswordMailgenContent(
+        user.username,
+        `${req.protocol}://${req.get("host")}/api/v1/auth/forgot-password/${unHashedToken}`,
+    );
+
+    const options = {
+        email: email,
+        subject: "forgot password",
+        mailgenContent: emailContent,
+    };
+
+    await sendEmail(options);
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                { success: true },
+                "forgot password email has been sent to your email ID",
+            ),
+        );
+});
+
+export { registerUser, userLogin, refreshAccessToken, logoutUser, verifyEmail, forgotPassword };
