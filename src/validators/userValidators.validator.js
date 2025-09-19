@@ -53,7 +53,7 @@ const resetForgotPasswordValidator = function () {
     ];
 };
 
-const changeCurrentPasswordValidator = function (){
+const changeCurrentPasswordValidator = function () {
     return [
         body("oldPassword").notEmpty().withMessage("old password is required"),
         body("newPassword")
@@ -61,6 +61,21 @@ const changeCurrentPasswordValidator = function (){
             .withMessage("new password is required")
             .isLength({ min: 8 })
             .withMessage("password should not contain less than 8 characters"),
+    ];
+};
+
+const updateUserProfileValidator = function (){
+    return [
+        body("username")
+            .isLowercase()
+            .withMessage("username should be in lowercase")
+            .isLength({ min: 3 })
+            .withMessage("username should not contain less than 3 characters"),
+        body("email")
+            .isEmail()
+            .withMessage("email is invalid")
+            .isLowercase()
+            .withMessage("email should be in lowercase"),
     ];
 }
 
@@ -70,4 +85,5 @@ export {
     forgotPasswordValidator,
     resetForgotPasswordValidator,
     changeCurrentPasswordValidator,
+    updateUserProfileValidator,
 };
