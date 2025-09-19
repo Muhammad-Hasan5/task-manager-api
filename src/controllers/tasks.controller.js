@@ -33,4 +33,23 @@ const addTask = asyncHandler(async (req, res) => {
     );
 });
 
-export { addTask };
+const getAllTasks = asyncHandler(async (req, res) => {
+    const tasks = await Task.find({ user: req.user?._id });
+
+    if (tasks.length === 0) {
+        throw new ApiError(404, "User have no tasks in queue");
+    }
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                { success: true, tasks: tasks },
+                "successfully retrieved all the tasks user have.",
+            ),
+        );
+});
+
+
+export { addTask, getAllTasks };
