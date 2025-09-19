@@ -11,6 +11,7 @@ import {
     getCurrentUser,
     updateUserProfile,
     resendEmailVerification,
+    deleteUserAccount
 } from "../controllers/auth.controller.js";
 import {
     userSignUpValidator,
@@ -43,5 +44,7 @@ router.route("/resend-email-verfication").post(verifyJWT, resendEmailVerificatio
 
 router.route("/verify-email/:token").get(verifyEmail);
 router.route("/get-current-user").get(verifyJWT, getCurrentUser);
+
+router.route("/delete-user-account").delete(verifyJWT, deleteUserAccount)
 
 export default router;
