@@ -35,4 +35,16 @@ const userLoginValidator = function () {
     ];
 };
 
+const forgotPasswordValidator = function () {
+    return [
+        body("email")
+            .notEmpty()
+            .withMessage("email is required")
+            .isEmail()
+            .withMessage("email is invalid")
+            .isLowercase()
+            .withMessage("email should be in lowercase"),
+    ];
+}
+
 export { userSignUpValidator, userLoginValidator };
