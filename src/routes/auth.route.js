@@ -10,6 +10,7 @@ import {
     changeCurrentPassword,
     getCurrentUser,
     updateUserProfile,
+    resendEmailVerification,
 } from "../controllers/auth.controller.js";
 import {
     userSignUpValidator,
@@ -38,6 +39,7 @@ router
 router
     .route("/update-user-profle")
     .post(verifyJWT, updateUserProfileValidator(), validate, updateUserProfile);
+router.route("/resend-email-verfication").post(verifyJWT, resendEmailVerification);
 
 router.route("/verify-email/:token").get(verifyEmail);
 router.route("/get-current-user").get(verifyJWT, getCurrentUser);
