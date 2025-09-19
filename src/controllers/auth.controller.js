@@ -446,6 +446,31 @@ const resendEmailVerification = asyncHandler(async (req, res) => {
     );
 });
 
+const deleteUserAccount = asyncHandler(async (req, res) => {
+    const userID = req.user?._id;
+
+    if (!userID) {
+        throw new ApiError(400, "invalid or missing user ID");
+    }
+
+    const deletedUser = await User.findByIdAndDelete(userID);
+
+    if (!deletedUser) {
+        throw new ApiError(404, "user not found");
+    }
+
+    const options = {
+        httpOnly: true,
+        secure: true,
+    }
+
+    return res
+        .status(200)
+        .clearCookie("accessToken", options)
+        .clearCookie("refreshToken", options)
+        .json(new ApiResponse(200, { success: true }, "User account deleted successfully"));
+});
+
 export {
     registerUser,
     userLogin,
@@ -457,5 +482,6 @@ export {
     changeCurrentPassword,
     getCurrentUser,
     updateUserProfile,
-    resendEmailVerification
+    resendEmailVerification,
+    deleteUserAccount
 };
