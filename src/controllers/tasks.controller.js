@@ -95,4 +95,28 @@ const updateTask = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, { success: true, task }, "task updated successfully"));
 });
 
-export { addTask, getAllTasks, getTaskByID, updateTask };
+const deleteTask = asyncHandler(async (req, res) => {
+    const taskID = req.params.id;
+
+    if (!taskID) {
+        throw new ApiError(400, "invalid or missing task ID");
+    }
+
+    const task = await Task.findOneAndDelete({ _id: taskID, user: req.user._id });
+
+    if (!task) {
+        throw new ApiError(404, "task not found");
+    }
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                { success: true, taskDeleted: task },
+                "task is deleted successfully",
+            ),
+        );
+});
+
+export { addTask, getAllTasks, getTaskByID, updateTask, deleteTask };
