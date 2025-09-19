@@ -248,7 +248,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
 
     const emailContent = forgotPasswordMailgenContent(
         user.username,
-        `${req.protocol}://${req.get("host")}/api/v1/auth/forgot-password/${unHashedToken}`,
+        `${req.protocol}://${req.get("host")}/api/v1/auth/reset-forgot-password/${unHashedToken}`,
     );
 
     const options = {
@@ -270,4 +270,80 @@ const forgotPassword = asyncHandler(async (req, res) => {
         );
 });
 
-export { registerUser, userLogin, refreshAccessToken, logoutUser, verifyEmail, forgotPassword };
+const resetForgotPassword = asyncHandler(async (req, res) => {
+    const incomingToken = req.params?.token;
+
+    if (!incomingToken) {
+        throw new ApiError(400, "invalid or missing token");
+    }
+
+    const hashedIncomingToken = crypto.createHash("sha256").update(incomingToken).digest("hex");
+
+    const user = await User.findOne({
+        forgotPasswordToken: hashedIncomingToken,
+        forgotPasswordExpiry: { $gt: Date.now() },
+    });
+
+    if (!user) {
+        throw new ApiError(404, "user not found");
+    }
+
+    const { password } = req.body;
+
+    if (!password) {
+        throw new ApiError(400, "Invalid or missing new password");
+    }
+
+    user.password = password;
+    user.forgotPasswordToken = null;
+    user.forgotPasswordExpiry = null;
+    await user.save({ validateBeforeSave: false });
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, { success: true }, "Your password successfully resetted"));
+});
+
+const changeCurrentPassword = asyncHandler(async (req, res) => {
+    const userID = req.user?._id;
+
+    if (!userID) {
+        throw new ApiError(400, "invalid user ID");
+    }
+
+    const user = await User.findById(userID);
+
+    if (!user) {
+        throw new ApiError(404, "user not found");
+    }
+
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword || !newPassword) {
+        throw new ApiError(400, "old and new password are required");
+    }
+
+    const isPasswordValid = await user.isPasswordCorrect(oldPassword);
+
+    if (!isPasswordValid) {
+        throw new ApiError(400, "invalid old password");
+    }
+
+    user.password = newPassword;
+    await user.save({ validateBeforeSave: false });
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, { success: true }, "Your password change successfully"));
+});
+
+export {
+    registerUser,
+    userLogin,
+    refreshAccessToken,
+    logoutUser,
+    verifyEmail,
+    forgotPassword,
+    resetForgotPassword,
+    changeCurrentPassword,
+};
