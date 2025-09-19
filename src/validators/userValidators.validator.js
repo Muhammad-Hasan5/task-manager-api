@@ -26,12 +26,8 @@ const userSignUpValidator = function () {
 
 const userLoginValidator = function () {
     return [
-        body("username")
-            .notEmpty()
-            .withMessage("username is required"),
-        body("password")
-            .notEmpty()
-            .withMessage("password is required")
+        body("username").notEmpty().withMessage("username is required"),
+        body("password").notEmpty().withMessage("password is required"),
     ];
 };
 
@@ -45,6 +41,33 @@ const forgotPasswordValidator = function () {
             .isLowercase()
             .withMessage("email should be in lowercase"),
     ];
+};
+
+const resetForgotPasswordValidator = function () {
+    return [
+        body("password")
+            .notEmpty()
+            .withMessage("password is required")
+            .isLength({ min: 8 })
+            .withMessage("password should not contain less than 8 characters"),
+    ];
+};
+
+const changeCurrentPasswordValidator = function (){
+    return [
+        body("oldPassword").notEmpty().withMessage("old password is required"),
+        body("newPassword")
+            .notEmpty()
+            .withMessage("new password is required")
+            .isLength({ min: 8 })
+            .withMessage("password should not contain less than 8 characters"),
+    ];
 }
 
-export { userSignUpValidator, userLoginValidator };
+export {
+    userSignUpValidator,
+    userLoginValidator,
+    forgotPasswordValidator,
+    resetForgotPasswordValidator,
+    changeCurrentPasswordValidator,
+};
