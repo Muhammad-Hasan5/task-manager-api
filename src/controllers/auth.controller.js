@@ -377,7 +377,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
         };
 
         await sendEmail(options);
-        extraMsg = "Email verification mail has been sent to your email ID, verify your email"
+        extraMsg = "Email verification mail has been sent to your email ID, verify your email";
     }
 
     if (username) user.username = username;
@@ -396,6 +396,56 @@ const updateUserProfile = asyncHandler(async (req, res) => {
     );
 });
 
+const resendEmailVerification = asyncHandler(async (req, res) => {
+    const userID = req.user?._id;
+
+    if (!userID) {
+        throw new ApiError(400, "invalid or missing user ID");
+    }
+
+    const user = await User.findById(userID);
+
+    if (!user) {
+        throw new ApiError(404, "user not found");
+    }
+
+    if (user.isEmailVerified === true) {
+        return res
+            .status(200)
+            .json(new ApiResponse(200, { isEmailVerified: true }, "email is already verified"));
+    }
+
+    const { unHashedToken, hashedToken, tokenExpiry } = user.generateTemporaryToken();
+
+    user.emailVerificationToken = hashedToken;
+    user.emailVerificationExpiry = tokenExpiry;
+    await user.save({ validateBeforeSave: false });
+
+    const emailContent = emailVerificationMailgenContent(
+        user.username,
+        `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unHashedToken}`,
+    );
+
+    const options = {
+        email: user.email,
+        subject: "Email verification",
+        mailgenContent: emailContent,
+    };
+
+    await sendEmail(options);
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {
+                success: true,
+                emailSent: true,
+            },
+            "email verification email has been sent to your email ID",
+        ),
+    );
+});
+
 export {
     registerUser,
     userLogin,
@@ -407,4 +457,5 @@ export {
     changeCurrentPassword,
     getCurrentUser,
     updateUserProfile,
+    resendEmailVerification
 };
