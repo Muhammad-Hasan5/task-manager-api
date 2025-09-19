@@ -24,9 +24,11 @@ app.use(
 //routes
 import healthCheckRoute from "./routes/healthCheck.route.js";
 import authRoute from "./routes/auth.route.js";
+import taskRouter from "./routes/task.route.js"
 
 app.use("/api/v1/healthcheck", healthCheckRoute);
 app.use("/api/v1/auth", authRoute);
+app.use("api/v1/task", taskRouter)
 
 //server running checker
 app.get("/", (req, res) => {
