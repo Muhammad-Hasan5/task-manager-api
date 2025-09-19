@@ -337,6 +337,10 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, { success: true }, "Your password change successfully"));
 });
 
+const getCurrentUser = asyncHandler(async (req, res) => {
+    return res.status(200).json(new ApiResponse(200, { user: req.user }, "successful"));
+});
+
 export {
     registerUser,
     userLogin,
@@ -346,4 +350,5 @@ export {
     forgotPassword,
     resetForgotPassword,
     changeCurrentPassword,
+    getCurrentUser
 };
