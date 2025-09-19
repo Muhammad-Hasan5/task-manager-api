@@ -8,6 +8,7 @@ import {
     forgotPassword,
     resetForgotPassword,
     changeCurrentPassword,
+    getCurrentUser,
 } from "../controllers/auth.controller.js";
 import {
     userSignUpValidator,
@@ -34,5 +35,6 @@ router
     .post(verifyJWT, changeCurrentPasswordValidator(), validate, changeCurrentPassword);
 
 router.route("/verify-email/:token").get(verifyEmail);
+router.route("/get-current-user").get(verifyJWT, getCurrentUser)
 
 export default router;
